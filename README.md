@@ -80,9 +80,9 @@ PostgreSQL is hosted externally by [Neon](https://neon.tech/).
                    Remote access via Tailscale
 ```
 
-The Angular application is built into static assets and served by Spring
-Boot. This allows the frontend and backend to be packaged into a single
-executable JAR and deployed as one application.
+The Angular application and Spring Boot backend are built and run as
+separate Docker containers. The frontend image serves the production
+Angular files with Nginx; the backend image runs the Spring Boot API.
 
 ------------------------------------------------------------------------
 
@@ -91,24 +91,20 @@ executable JAR and deployed as one application.
 ``` text
 dom-dashboard/
 ├── backend/                       # Spring Boot application
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/pl/domdashboard/backend/
-│   │   │   └── resources/
-│   │   │       ├── db/changelog/  # Liquibase migrations
-│   │   │       └── static/        # Angular production build
-│   │   └── test/
 │   └── pom.xml
 │
 ├── frontend/                      # Angular application
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── nginx.conf
 │   ├── src/
-│   ├── angular.json
 │   └── package.json
 │
 ├── infra/                         # Deployment configuration
-│   ├── docker-compose.yml
-│   ├── Dockerfile
-│   └── .env.example
+│   └── env.example
 │
 ├── .github/
 │   ├── workflows/
@@ -218,15 +214,25 @@ npm start
 ```
 
 The frontend development server runs separately during development. In
-the production build, Angular assets are packaged into the Spring Boot
-application.
+production, Angular is served by Nginx in its own container, separate
+from the Spring Boot backend container.
 
-### Run with Docker Compose
+### Build and run with Docker
 
 ``` bash
-cd infra
-docker compose up -d
+docker build -t home-dashboard-frontend ./frontend
+docker build -t home-dashboard-backend ./backend
 ```
+
+Run the frontend on port 8081 and backend on port 8080:
+
+``` bash
+docker run --rm -p 8081:80 home-dashboard-frontend
+docker run --rm -p 8080:8080 home-dashboard-backend
+```
+
+Supply database and Home Assistant configuration to the backend using
+environment variables when starting its container.
 
 ------------------------------------------------------------------------
 
@@ -247,7 +253,7 @@ docker compose up -d
   Component                 Hosting
   ------------------------- -----------------------
   Spring Boot application   Raspberry Pi 3B+
-  Angular application       Served by Spring Boot
+  Angular application       Nginx container
   PostgreSQL database       Neon Cloud
   Smart home automation     Home Assistant
   Secure remote access      Tailscale
@@ -273,12 +279,11 @@ The project aims to include:
 
 ## 📦 Deployment
 
-The target deployment is a Docker container running on Raspberry Pi OS
-64-bit.
-
-The production image must support the `linux/arm64` platform. The
-application is intended to be exposed through Tailscale Serve over
-HTTPS, without publishing the Spring Boot port to the public internet.
+The target deployment is Docker containers running on Raspberry Pi OS
+64-bit. Both production images support the `linux/arm64` platform. The
+frontend is intended to be exposed through Tailscale Serve over HTTPS;
+the backend should only be reachable from the frontend or trusted
+network.
 
 ------------------------------------------------------------------------
 
