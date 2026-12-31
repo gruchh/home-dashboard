@@ -273,6 +273,18 @@ Pi's SD card.
 
 ## 🧪 Testing
 
+Backend tests use Testcontainers to start a disposable PostgreSQL
+database. Docker must be running before launching the tests:
+
+``` powershell
+cd backend
+.\mvnw.cmd test
+```
+
+The test database is separate from Neon and is removed when the test
+process exits. Liquibase is disabled in the test configuration until a
+database changelog is added.
+
 The project aims to include:
 
 -   Backend unit tests.
