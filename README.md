@@ -104,6 +104,8 @@ dom-dashboard/
 │   └── package.json
 │
 ├── infra/                         # Deployment configuration
+│   ├── .gitignore
+│   ├── docker-compose.yml
 │   └── env.example
 │
 ├── .github/
@@ -174,18 +176,13 @@ dom-dashboard/
 
 ### Configuration
 
-Create an environment configuration file based on `infra/.env.example`.
+Create `infra/.env` from `infra/env.example` and replace the example
+values with your own credentials. The local `.env` file is git-ignored.
 
-Example environment variables:
+On Windows PowerShell:
 
-``` dotenv
-NEON_USER=your_database_user
-NEON_PASSWORD=your_database_password
-NEON_HOST=your_neon_host
-NEON_DATABASE=neondb
-
-HA_TOKEN=your_home_assistant_token
-HA_BASE_URL=http://your_home_assistant_host:8123/api
+``` powershell
+Copy-Item infra\env.example infra\.env
 ```
 
 **Never commit real credentials, access tokens or `.env` files to the
@@ -217,22 +214,31 @@ The frontend development server runs separately during development. In
 production, Angular is served by Nginx in its own container, separate
 from the Spring Boot backend container.
 
-### Build and run with Docker
+### Run with Docker Compose
 
 ``` bash
-docker build -t home-dashboard-frontend ./frontend
-docker build -t home-dashboard-backend ./backend
+cd infra
+docker compose up -d --build
 ```
 
-Run the frontend on port 8081 and backend on port 8080:
+Compose builds both images, creates a private network for the services,
+and restarts the containers unless they are explicitly stopped. The
+frontend is available at `http://localhost:8081`; the backend is bound
+to `http://localhost:8080`. Both ports bind only to localhost so they
+can be exposed securely with Tailscale Serve rather than directly to the
+public network.
+
+View logs or stop the services from `infra/`:
 
 ``` bash
-docker run --rm -p 8081:80 home-dashboard-frontend
-docker run --rm -p 8080:8080 home-dashboard-backend
+docker compose logs -f
+docker compose down
 ```
 
-Supply database and Home Assistant configuration to the backend using
-environment variables when starting its container.
+The backend receives the Neon connection settings from `.env`, builds a
+JDBC URL with SSL enabled, and also receives the Home Assistant settings.
+PostgreSQL and Home Assistant remain external services; Compose only
+runs the frontend and backend.
 
 ------------------------------------------------------------------------
 

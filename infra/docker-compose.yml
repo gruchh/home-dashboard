@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://${NEON_HOST:?Set NEON_HOST in infra/.env}/${NEON_DATABASE:?Set NEON_DATABASE in infra/.env}?sslmode=require"
+      SPRING_DATASOURCE_USERNAME: "${NEON_USER:?Set NEON_USER in infra/.env}"
+      SPRING_DATASOURCE_PASSWORD: "${NEON_PASSWORD:?Set NEON_PASSWORD in infra/.env}"
+      HA_BASE_URL: "${HA_BASE_URL:?Set HA_BASE_URL in infra/.env}"
+      HA_TOKEN: "${HA_TOKEN:?Set HA_TOKEN in infra/.env}"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
