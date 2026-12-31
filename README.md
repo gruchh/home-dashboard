@@ -109,9 +109,15 @@ dom-dashboard/
 │   └── env.example
 │
 ├── .github/
-│   ├── workflows/
-│   │   └── copilot-setup-steps.yml
-│   └── ISSUE_TEMPLATE/
+│   ├── agents/
+│   │   ├── feature-implementer.agent.md
+│   │   └── pr-reviewer.agent.md
+│   ├── copilot-instructions.md
+│   └── workflows/
+│       └── ci.yml
+│
+├── docs/
+│   └── gh-600-agent-workflow-lab.md
 │
 ├── .gitignore
 └── README.md
@@ -288,6 +294,9 @@ database changelog is added.
 GitHub Actions runs frontend tests and a production build, backend
 verification (including the Testcontainers database), and Docker image
 builds for pull requests targeting `main` and pushes to `main`.
+
+To practice designing and evaluating a safe agent workflow, see the
+[GH-600 agent workflow lab](docs/gh-600-agent-workflow-lab.md).
 
 The project aims to include:
 
