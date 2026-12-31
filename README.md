@@ -285,6 +285,10 @@ The test database is separate from Neon and is removed when the test
 process exits. Liquibase is disabled in the test configuration until a
 database changelog is added.
 
+GitHub Actions runs frontend tests and a production build, backend
+verification (including the Testcontainers database), and Docker image
+builds for pull requests targeting `main` and pushes to `main`.
+
 The project aims to include:
 
 -   Backend unit tests.
