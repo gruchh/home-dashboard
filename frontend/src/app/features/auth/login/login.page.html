@@ -1,0 +1,43 @@
+<section class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+  <h1 class="text-2xl font-bold tracking-tight text-slate-950">Logowanie</h1>
+  <p class="mt-2 text-sm text-slate-600">Zaloguj się, aby otworzyć swój dashboard.</p>
+
+  <form class="mt-8 space-y-5" (ngSubmit)="submit()" #loginForm="ngForm">
+    <div>
+      <label class="mb-2 block text-sm font-medium text-slate-700" for="username">Login</label>
+      <input
+        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+        id="username"
+        name="username"
+        type="text"
+        autocomplete="username"
+        required
+        [(ngModel)]="username"
+      />
+    </div>
+    <div>
+      <label class="mb-2 block text-sm font-medium text-slate-700" for="password">Hasło</label>
+      <input
+        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        [(ngModel)]="password"
+      />
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p class="text-sm text-red-700" role="alert">{{ message }}</p>
+    }
+
+    <button
+      class="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+      type="submit"
+      [disabled]="loginForm.invalid || submitting()"
+    >
+      {{ submitting() ? 'Logowanie…' : 'Zaloguj się' }}
+    </button>
+  </form>
+</section>
