@@ -1,59 +1,46 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Angular standalone app styled with Tailwind CSS.
 
-## Development server
+## Structure
 
-To start a local development server, run:
+- `src/app/core/auth/` — in-memory auth state, route guard and Bearer interceptor.
+- `src/app/features/` — home, login and dashboard pages.
+- `src/app/layout/` — shared app shell and navigation.
+- `src/app/shared/models/` — API request and response types.
 
-```bash
-ng serve
-```
+## Authentication contract
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The frontend expects `POST /api/auth/login` with a JSON body containing
+`username` and `password`. A successful response must contain an `accessToken`
+string. The token is kept in memory and sent as `Authorization: Bearer <token>`
+to same-origin `/api/` requests. It is cleared on logout or page reload.
 
-## Code scaffolding
+This is the contract the future Spring Boot endpoint needs to implement. The
+frontend route guard is only a navigation aid; Spring Boot must authorize every
+protected API request. The backend currently has no login or JWT endpoint.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Local development and verification
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Run the API on `http://localhost:8080` and start the frontend with:
 
 ```bash
-ng build
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The Angular dev-server proxy forwards `/api/**` to the local backend. In the
+Docker deployment, Nginx forwards `/api/` to the `backend` service.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Run frontend unit tests and a production build with:
 
 ```bash
-ng test
+npm test
+npm run build
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The auth unit test uses a fake token and verifies the login request, Bearer
+header, logout, and that the token is not sent to non-API URLs. Once the backend
+endpoint exists, manually verify successful login, invalid credentials,
+dashboard access before and after login, page reload, logout, and rejected or
+expired tokens. Do not use production credentials or the Neon database for
+these checks.
