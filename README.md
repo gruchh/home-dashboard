@@ -184,12 +184,24 @@ dom-dashboard/
 
 Create `infra/.env` from `infra/env.example` and replace the example
 values with your own credentials. The local `.env` file is git-ignored.
+Neon CLI is configured to pull its `DATABASE_URL` into this same file;
+Docker Compose currently reads the separate `NEON_HOST`, `NEON_DATABASE`,
+`NEON_USER` and `NEON_PASSWORD` values for the Spring datasource.
 
 On Windows PowerShell:
 
 ``` powershell
 Copy-Item infra\env.example infra\.env
 ```
+
+To refresh the Neon connection string:
+
+``` powershell
+neon env pull --file infra/.env
+```
+
+This updates `DATABASE_URL`; if Neon credentials change, update the
+`NEON_*` values used by Docker Compose as well.
 
 **Never commit real credentials, access tokens or `.env` files to the
 repository.**
